@@ -1,0 +1,50 @@
+Vyne Trellis - ClearCoverage Benefit Breakdown (SYNTHETIC FIXTURE)
+Patient: Wilhelmina Castellanos
+DOB: 10/05/1975
+Member ID: SYN701370
+Address: 412 Fixture Lane, Leesburg, VA 20175
+Phone: (571) 555-0142
+Carrier: Guardian
+Group Number: G-55120
+
+Plan Maximums
+Annual Maximum: $1,500.00
+Individual Deductible: $50.00
+Family Deductible: $150.00
+
+Coinsurance (Plan Pays)
+Diagnostic: 100%
+Preventive: 100%
+Basic Restorative: 80%
+Endodontics: 80%
+Periodontics: 80%
+Oral Surgery: 80%
+Major (Crowns): 50%
+Prosthodontics: 50%
+
+Waiting Periods
+Basic Restorative: None
+Endodontics: None
+Periodontics: None
+Oral Surgery: None
+Major (Crowns): None
+Prosthodontics: None
+
+Frequencies and Limitations
+Exams (D0120): 2 per calendar year
+Prophylaxis (D1110): 1 per 6 months
+Bitewings (D0274): 1 per calendar year
+Full mouth x-rays (D0210): 1 per 60 months
+Fluoride (D1206): 2 per calendar year through age 18
+Sealants (D1351): 1 per 36 months through age 15
+Perio maintenance (D4910): 4 per calendar year
+Scaling and root planing (D4341): 1 per 24 months
+Crowns (D2740): 1 per 60 months
+Dentures (D5110): 1 per 60 months
+Bridges (D6240): 1 per 60 months
+
+Plan Provisions
+Missing Tooth Clause: No
+Downgrade posterior composites to amalgam: No
+Downgrade porcelain crowns on molars: No
+Pre-Authorization Required: None

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily huddle sheet</title>
+<style>
+  @page { size: letter landscape; margin: 0.5in; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9pt; color: #1a1a1a; }
+  h1 { font-size: 14pt; margin: 0 0 2pt; }
+  .meta { color: #555; font-size: 8.5pt; margin-bottom: 8pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 8pt; text-transform: uppercase; color: #555; border-bottom: 1px solid #999; padding: 3pt 4pt; }
+  td { padding: 4pt; border-bottom: 1px solid #ddd; vertical-align: top; }
+  .num { text-align: right; }
+  .block { color: #b42318; } .warn { color: #b54708; } .info { color: #1f766d; }
+  .unknown { color: #a15c00; font-style: italic; }
+  tr { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+  <h1>Daily huddle sheet: {{ day }}</h1>
+  <div class="meta">{{ practice }} · Generated {{ generated }} · Estimates are not a guarantee of payment.</div>
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Procedures</th><th>Payer</th><th>Verification</th><th>Open flags</th><th>Pre-auth</th><th class="num">Est. patient</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.time }}</td>
+      <td>{{ r.patient_name }}{% if r.is_new_patient %} (new){% endif %}</td>
+      <td>{{ r.codes|join(", ") }}</td>
+      <td>{{ r.payer_name or "No insurance" }}</td>
+      <td>{{ r.status_label }}</td>
+      <td>{% for f in r.flags %}<div class="{{ f.severity }}">{{ f.message }}</div>{% else %}None{% endfor %}</td>
+      <td>{% for p in r.preauth %}<div>{{ p.cdt_code }}: {{ p.status }}</div>{% else %}None{% endfor %}</td>
+      <td class="num">{% if r.patient_portion is not none %}{{ r.patient_portion|money }}{% else %}<span class="unknown">Unknown</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No appointments on this date.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

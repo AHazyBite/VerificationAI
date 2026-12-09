@@ -1,0 +1,17 @@
+# Runtime dependencies. Compile with hashes:
+#   make lock      (pip-compile --generate-hashes)
+fastapi
+uvicorn
+sqlalchemy>=2.0
+alembic
+psycopg[binary]>=3.2
+pydantic>=2
+pydantic-settings
+argon2-cffi
+pyotp
+cryptography
+httpx
+jinja2
+weasyprint
+pypdf
+python-multipart

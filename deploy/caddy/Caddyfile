@@ -1,0 +1,59 @@
+# The only service that publishes a port. TLS only: there is no plain-HTTP listener.
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+}
+
+# SITE_HOST is the name staff type in the browser (for example verify.office.lan).
+# TLS_CONFIG is "internal" (Caddy's own local certificate authority) or
+# "/run/secrets/tls_cert /run/secrets/tls_key" for a certificate you supply.
+https://{$SITE_HOST:localhost}:8443 {
+	tls {$TLS_CONFIG:internal}
+	encode gzip
+
+	# Uploads are capped again by the application.
+	request_body {
+		max_size 12MB
+	}
+
+	header {
+		-Server
+		-Via
+	}
+
+	# The API sets its own security headers on every response.
+	handle /api/* {
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-For {remote_host}
+			transport http {
+				response_header_timeout 150s
+			}
+		}
+	}
+
+	# Static app. Uploaded documents and PDFs are not here: they live in the
+	# backend's data volume and are only served through authenticated API routes.
+	handle {
+		root * /srv
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "no-referrer"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cross-Origin-Opener-Policy "same-origin"
+			Cross-Origin-Resource-Policy "same-origin"
+		}
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-store"
+		try_files {path} /index.html
+		file_server
+	}
+}

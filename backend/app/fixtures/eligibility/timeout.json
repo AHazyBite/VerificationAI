@@ -1,0 +1,3 @@
+{
+  "_comment": "Marker fixture. MockEligibility returns outcome=timeout with no body, as a real timeout has no response to store."
+}

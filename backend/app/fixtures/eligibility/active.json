@@ -1,0 +1,45 @@
+{
+  "id": "ec_fixture_active",
+  "payerId": "54084",
+  "payer": {"type": "PAYER", "name": {"organization": "Delta Dental of Virginia"}},
+  "subscriber": {
+    "memberId": "SYN000001",
+    "dates": {"plan": {"start": "2026-01-01", "end": "2026-12-31"}, "eligibility": {"start": "2023-01-01"}},
+    "additionalInformation": {"group": {"number": "10010", "name": "Loudoun Valley Schools"}}
+  },
+  "plans": [{
+    "name": "Delta Dental PPO Plus Premier",
+    "benefits": {
+      "statuses": [{"status": "ACTIVE_COVERAGE", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35", "definition": "Dental Care"}}],
+      "coInsurance": [
+        {"percent": "0", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "23"}, "network": {"indicator": "IN_NETWORK"}},
+        {"percent": "0", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "41"}, "network": {"indicator": "IN_NETWORK"}},
+        {"percent": "0.2", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "25"}, "network": {"indicator": "IN_NETWORK"}},
+        {"percent": "0.4", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "25"}, "network": {"indicator": "OUT_OF_NETWORK"}},
+        {"percent": "0.5", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "36"}, "network": {"indicator": "IN_NETWORK"}, "priorAuthIndicator": "REQUIRED"},
+        {"percent": "0", "coverageLevel": "INDIVIDUAL", "service": {"system": "CDT", "value": "D0150"}, "network": {"indicator": "OUT_OF_NETWORK"},
+         "dates": {"latestVisit": {"start": "2024-04-04"}},
+         "serviceLimits": [{"delivery": {"quantity": {"qualifier": "VISITS", "value": "1"}, "period": {"qualifier": "MONTH", "value": "6"}}}]}
+      ],
+      "deductible": [
+        {"amount": "50", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR"},
+        {"amount": "20", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "REMAINING"},
+        {"amount": "150", "coverageLevel": "FAMILY", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR"},
+        {"amount": "100", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "OUT_OF_NETWORK"}, "timePeriod": "CALENDAR_YEAR"},
+        {"amount": "0", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "41"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR"},
+        {"amount": "50", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "25"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR"}
+      ],
+      "limitations": [
+        {"amount": "1500", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR", "messages": ["ANNUAL MAXIMUM"]},
+        {"amount": "1180", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "REMAINING", "messages": ["ANNUAL MAXIMUM"]},
+        {"coverageLevel": "INDIVIDUAL", "service": {"system": "CDT", "value": "D1110"}, "network": {"indicator": "IN_NETWORK"},
+         "dates": {"latestVisit": {"start": "2026-06-02"}},
+         "serviceLimits": [{"delivery": {"quantity": {"qualifier": "VISITS", "value": "1"}, "period": {"qualifier": "MONTH", "value": "6"}}}]},
+        {"coverageLevel": "INDIVIDUAL", "service": {"system": "CDT", "value": "D1206"}, "network": {"indicator": "IN_NETWORK"},
+         "serviceLimits": [{"ageMaximum": 18, "delivery": {"quantity": {"qualifier": "VISITS", "value": "2"}, "period": {"qualifier": "CALENDAR_YEAR", "value": "1"}}}]}
+      ]
+    }
+  }],
+  "errors": [],
+  "warnings": []
+}

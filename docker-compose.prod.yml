@@ -1,0 +1,70 @@
+# Office server override. Use together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Requires the files listed in deploy/secrets/README.md and a .env made from .env.example.
+# In production mode the app refuses to start while any development secret is in place,
+# and the seed command refuses to run.
+
+x-prod-env: &prod-env
+  APP_ENV: production
+  DATABASE_URL_FILE: /run/secrets/database_url
+  OWNER_DATABASE_URL_FILE: /run/secrets/owner_database_url
+  SESSION_SECRET_FILE: /run/secrets/session_secret
+  FIELD_KEY_FILE: /run/secrets/field_key
+  STEDI_API_KEY_FILE: /run/secrets/stedi_api_key
+  OPENDENTAL_KEYS_FILE: /run/secrets/opendental_keys
+  OPENDENTAL_BASE_URL: ${OPENDENTAL_BASE_URL:?set in .env}
+  PMS_ADAPTER: ${PMS_ADAPTER:-opendental}
+  ELIGIBILITY_ADAPTER: ${ELIGIBILITY_ADAPTER:-stedi}
+  OD_WRITE_ENABLED: ${OD_WRITE_ENABLED:-false}
+  PROVIDER_NPI: ${PROVIDER_NPI:?set in .env}
+  STEDI_API_KEY: ""
+
+x-app-secrets: &app-secrets
+  - database_url
+  - session_secret
+  - field_key
+  - stedi_api_key
+  - opendental_keys
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: !reset null
+      APP_DB_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/owner_db_password
+      APP_DB_PASSWORD_FILE: /run/secrets/app_db_password
+    secrets: [owner_db_password, app_db_password]
+
+  migrate:
+    environment: *prod-env
+    command: ["python", "-m", "app.cli", "migrate"]
+    secrets: [owner_database_url, database_url, session_secret, field_key]
+
+  backend:
+    environment: *prod-env
+    secrets: *app-secrets
+
+  worker:
+    environment: *prod-env
+    secrets: *app-secrets
+
+  proxy:
+    environment:
+      SITE_HOST: ${SITE_HOST:?set in .env}
+      TLS_CONFIG: ${TLS_CONFIG:-internal}
+    ports: !override
+      - "${BIND_ADDRESS:?set in .env to the server LAN address}:${HTTPS_PORT:-443}:8443"
+    secrets: [tls_cert, tls_key]
+
+# Files are root-owned, mode 0400, outside git. See deploy/secrets/README.md.
+secrets:
+  owner_db_password: { file: ./deploy/secrets/owner_db_password }
+  app_db_password: { file: ./deploy/secrets/app_db_password }
+  database_url: { file: ./deploy/secrets/database_url }
+  owner_database_url: { file: ./deploy/secrets/owner_database_url }
+  session_secret: { file: ./deploy/secrets/session_secret }
+  field_key: { file: ./deploy/secrets/field_key }
+  stedi_api_key: { file: ./deploy/secrets/stedi_api_key }
+  opendental_keys: { file: ./deploy/secrets/opendental_keys }
+  tls_cert: { file: ./deploy/secrets/tls_cert.pem }
+  tls_key: { file: ./deploy/secrets/tls_key.pem }

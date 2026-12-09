@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Benefit breakdown</title>
+<style>
+  @page { size: letter; margin: 0.55in; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #1a1a1a; }
+  h1 { font-size: 15pt; margin: 0 0 2pt; }
+  h2 { font-size: 10.5pt; margin: 12pt 0 3pt; border-bottom: 1px solid #1f766d; color: #1f766d; padding-bottom: 2pt; }
+  .meta { color: #555; font-size: 8.5pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 8pt; text-transform: uppercase; color: #555; border-bottom: 1px solid #bbb; padding: 3pt 4pt; }
+  td { padding: 3pt 4pt; border-bottom: 1px solid #e6e6e6; vertical-align: top; }
+  .num { text-align: right; }
+  .unknown { color: #a15c00; font-style: italic; }
+  .flag { padding: 4pt 6pt; margin: 2pt 0; border-left: 3pt solid #888; background: #f5f5f5; }
+  .flag.block { border-color: #b42318; } .flag.warn { border-color: #b54708; } .flag.info { border-color: #1f766d; }
+  .sev { font-weight: bold; text-transform: uppercase; font-size: 7.5pt; }
+  .grid { display: flex; gap: 18pt; } .grid > div { flex: 1; }
+  .src { color: #666; font-size: 8pt; }
+  .disclaimer { font-weight: bold; margin-top: 4pt; }
+  tr { page-break-inside: avoid; } h2 { page-break-after: avoid; }
+</style>
+</head>
+<body>
+  <h1>Insurance benefit breakdown</h1>
+  <div class="meta">{{ practice }} · Generated {{ generated }} · Verification #{{ d.run_id }}</div>
+
+  <div class="grid" style="margin-top:8pt">
+    <div>
+      <strong>{{ d.patient_name }}</strong><br>
+      {% if d.appointment_at %}Appointment: {{ d.appointment_at|dt }}{% else %}No appointment{% endif %}<br>
+      {% if d.procedures %}Scheduled: {% for p in d.procedures %}{{ p.code }}{% if p.tooth %} #{{ p.tooth }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+    </div>
+    <div>
+      <strong>{{ d.payer_name }}</strong><br>
+      Group {{ d.group_number }}<br>
+      {% for c in d.coverages %}{% if c.ordinal > 1 %}Secondary: {{ c.payer_name }}<br>{% endif %}{% endfor %}
+    </div>
+  </div>
+
+  {% if d.flags %}
+  <h2>Flags</h2>
+  {% for f in d.flags %}
+  <div class="flag {{ f.severity }}"><span class="sev">{{ f.severity }}</span> · {{ f.message }}</div>
+  {% endfor %}
+  {% endif %}
+
+  {% if d.estimate and d.estimate.lines %}
+  <h2>Patient cost estimate</h2>
+  <table>
+    <tr><th>Code</th><th>Procedure</th><th>Tooth</th><th class="num">Fee</th><th class="num">Plan pays</th><th class="num">Deductible</th><th class="num">Insurance</th><th class="num">Patient</th></tr>
+    {% for l in d.estimate.lines %}
+    <tr>
+      <td>{{ l.code }}</td>
+      <td>{{ l.description }}{% for n in l.notes %}<div class="src">{{ n }}</div>{% endfor %}{% if l.missing %}<div class="unknown">Unknown: {{ l.missing|join(", ") }}</div>{% endif %}</td>
+      <td>{{ l.tooth or "" }}</td>
+      <td class="num">{{ l.fee|money }}</td>
+      <td class="num">{% if l.plan_pct is not none %}{{ "%g"|format(l.plan_pct) }}%{% else %}<span class="unknown">Unknown</span>{% endif %}</td>
+      <td class="num">{% if l.deductible_applied is not none %}{{ l.deductible_applied|money }}{% else %}<span class="unknown">Unknown</span>{% endif %}</td>
+      <td class="num">{% if l.insurance is not none %}{{ l.insurance|money }}{% else %}<span class="unknown">Unknown</span>{% endif %}</td>
+      <td class="num">{% if l.patient is not none %}{{ l.patient|money }}{% else %}<span class="unknown">Unknown</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td colspan="3"><strong>Total</strong></td>
+      <td class="num"><strong>{{ d.estimate.total_fee|money }}</strong></td><td></td><td></td>
+      <td class="num"><strong>{{ d.estimate.insurance_total|money }}</strong></td>
+      <td class="num"><strong>{{ d.estimate.patient_total|money }}</strong></td>
+    </tr>
+  </table>
+  <div class="disclaimer">{{ d.estimate.disclaimer }}</div>
+  {% endif %}
+
+  {% for s in d.sections %}
+  <h2>{{ s.title }}</h2>
+  <table>
+    <tr><th style="width:42%">Benefit</th><th style="width:30%">Value</th><th>Source</th></tr>
+    {% for r in s.rows %}
+    <tr>
+      <td>{{ r.label }}</td>
+      <td>{% if r.unknown %}<span class="unknown">Unknown</span>{% else %}{{ r.display }}{% endif %}
+        {% if r.last_service %}<div class="src">Last {{ r.last_service.code }}: {{ r.last_service.date }}{% if r.next_eligible %} · next eligible {{ r.next_eligible }}{% endif %}</div>{% endif %}
+      </td>
+      <td class="src">{% if not r.unknown %}{{ r.source_label }}{% if r.origin_label and r.origin_label != r.source_label %} ({{ r.origin_label }}){% endif %}{% if r.confidence is not none and r.confidence < 1 %} · {{ (r.confidence * 100)|round|int }}%{% endif %}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+
+  <p class="meta" style="margin-top:14pt">Benefits are as reported by the payer or entered by staff on the dates shown and may change.
+  Unknown means no source supplied the value. {% if d.estimate %}{{ d.estimate.disclaimer }}{% endif %}</p>
+</body>
+</html>

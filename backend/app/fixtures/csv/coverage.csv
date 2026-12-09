@@ -1,0 +1,9 @@
+PatPlanNum,PatNum,PlanNum,Ordinal,Relationship,SubscriberID,MemberID,SubFName,SubLName,SubBirthdate,DateEffective,DateTerm,ElectID,CarrierName,GroupNum,GroupName,PlanName,MonthRenew,FeeSched
+PP-1-1,PT-1001,PLN-DELTA-A,1,Self,SYN700137,SYN700137,Marisol,Quintanilla,1984-03-14,2023-01-01,,54084,Delta Dental of Virginia,10010,Loudoun Valley Schools,Delta Dental PPO Plus Premier,1,FS-DELTA
+PP-2-1,PT-1002,PLN-DELTA-A,1,Self,SYN700274,SYN700274,Thaddeus,Brockhurst,1971-11-02,2023-01-01,,54084,Delta Dental of Virginia,10010,Loudoun Valley Schools,Delta Dental PPO Plus Premier,1,FS-DELTA
+PP-3-1,PT-1003,PLN-ANTHEM-A,1,Self,SYN700411,SYN700411,Oyelaran,Adebayo-Finch,1990-07-22,2023-01-01,,84103,Anthem BCBS Dental,AN-2210,Town of Hamilton,Anthem Dental Complete,7,FS-ANTHEM
+PP-4-1,PT-1004,PLN-UHC-A,1,Self,SYN700548,SYN700548,Henrietta,Vandersloot,1965-01-30,2023-01-01,,52133,UnitedHealthcare Dental,912345,Dulles Freight Co,UHC Dental PPO with Ortho,1,FS-UHC
+PP-5-1,PT-1005,PLN-DELTA-A,1,Child,SYN901055,SYN700685,Rosalind,Wetherell,1986-09-17,2023-01-01,,54084,Delta Dental of Virginia,10010,Loudoun Valley Schools,Delta Dental PPO Plus Premier,1,FS-DELTA
+PP-6-1,PT-1006,PLN-ANTHEM-A,1,Self,SYN700822,SYN700822,Ingrid,Solbakken,1958-12-12,2023-01-01,,84103,Anthem BCBS Dental,AN-2210,Town of Hamilton,Anthem Dental Complete,7,FS-ANTHEM
+PP-7-1,PT-1007,PLN-UHC-A,1,Self,SYN700959,SYN700959,Desmond,Achterberg,1979-08-03,2023-01-01,,52133,UnitedHealthcare Dental,912345,Dulles Freight Co,UHC Dental PPO with Ortho,1,FS-UHC
+PP-8-1,PT-1008,PLN-DELTA-B,1,Self,SYN701096,SYN701096,Priyanka,Ramaswamy-Holt,1993-02-27,2023-01-01,,54084,Delta Dental of Virginia,10022,Ida Lee Fitness,Delta Dental PPO,1,FS-DELTA

@@ -1,0 +1,18 @@
+{
+  "id": "ec_fixture_inactive",
+  "payerId": "10134",
+  "payer": {"type": "PAYER", "name": {"organization": "MetLife Dental"}},
+  "subscriber": {
+    "memberId": "SYN000002",
+    "dates": {"plan": {"start": "2026-01-01", "end": "2026-10-31"}, "eligibility": {"start": "2022-03-01", "end": "2026-10-31"}},
+    "additionalInformation": {"group": {"number": "0098765", "name": "Goose Creek Software"}}
+  },
+  "plans": [{
+    "name": "MetLife PDP Plus",
+    "benefits": {
+      "statuses": [{"status": "INACTIVE", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35", "definition": "Dental Care"}}]
+    }
+  }],
+  "errors": [],
+  "warnings": []
+}

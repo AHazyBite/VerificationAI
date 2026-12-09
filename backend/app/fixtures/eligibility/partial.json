@@ -1,0 +1,26 @@
+{
+  "id": "ec_fixture_partial",
+  "payerId": "64246",
+  "payer": {"type": "PAYER", "name": {"organization": "Guardian"}},
+  "subscriber": {
+    "memberId": "SYN000003",
+    "dates": {"plan": {"start": "2026-01-01"}},
+    "additionalInformation": {"group": {"number": "G-55120"}}
+  },
+  "plans": [{
+    "benefits": {
+      "statuses": [{"status": "ACTIVE_COVERAGE", "service": {"system": "STC", "value": "35"}, "planCoverageDescription": "Guardian DentalGuard Preferred"}],
+      "coInsurance": [
+        {"percent": "0.2", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}}
+      ],
+      "deductible": [
+        {"amount": "50", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR"}
+      ],
+      "limitations": [
+        {"amount": "1500", "coverageLevel": "INDIVIDUAL", "service": {"system": "STC", "value": "35"}, "network": {"indicator": "IN_NETWORK"}, "timePeriod": "CALENDAR_YEAR", "messages": ["ANNUAL MAXIMUM"]}
+      ]
+    }
+  }],
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,122 @@
+# Development / demo stack. Runs with no credentials:
+#   docker compose up --build
+# then open https://localhost:8443 (self-signed certificate from Caddy's local CA).
+# Everything here is synthetic. For the office server, add the production
+# override:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgresql+psycopg://verify_app:dev_app_password@db:5432/verify
+  OWNER_DATABASE_URL: postgresql+psycopg://verify_owner:dev_owner_password@db:5432/verify
+  DATA_DIR: /data
+  TIMEZONE: ${TIMEZONE:-America/New_York}
+  PMS_ADAPTER: ${PMS_ADAPTER:-mock}
+  ELIGIBILITY_ADAPTER: ${ELIGIBILITY_ADAPTER:-mock}
+  ELIGIBILITY_FALLBACK: ${ELIGIBILITY_FALLBACK:-none}
+  EXTRACTOR: ${EXTRACTOR:-mock}
+  OD_WRITE_ENABLED: ${OD_WRITE_ENABLED:-true}   # demo writes go to MockPMS only
+  STEDI_API_KEY: ${STEDI_API_KEY:-}
+  PROVIDER_NPI: ${PROVIDER_NPI:-1999999984}
+  CSV_IMPORT_DIR: /imports
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    <<: *hardening
+    user: postgres
+    environment:
+      POSTGRES_USER: verify_owner
+      POSTGRES_PASSWORD: dev_owner_password
+      POSTGRES_DB: verify
+      APP_DB_PASSWORD: dev_app_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    tmpfs: [/tmp, /var/run/postgresql]
+    networks: [backplane]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verify_owner -d verify"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: schema migrations (as the owner role), then synthetic seed data.
+  migrate:
+    build: ./backend
+    <<: *hardening
+    restart: "no"
+    environment: *backend-env
+    command: ["sh", "-c", "python -m app.cli migrate && python -m app.cli seed"]
+    tmpfs: [/tmp]
+    volumes: [appdata:/data]
+    networks: [backplane]
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    build: ./backend
+    <<: *hardening
+    environment: *backend-env
+    tmpfs: [/tmp]
+    volumes: [appdata:/data]
+    networks: [backplane, egress]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 204 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Python worker: Postgres jobs table (SELECT ... FOR UPDATE SKIP LOCKED) plus the nightly scheduler.
+  worker:
+    build: ./backend
+    <<: *hardening
+    environment: *backend-env
+    command: ["python", "-m", "app.cli", "worker"]
+    tmpfs: [/tmp]
+    volumes: [appdata:/data]
+    networks: [backplane, egress]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # The only published port. Loopback by default; the production override binds the LAN address.
+  proxy:
+    build:
+      context: .
+      dockerfile: deploy/caddy/Dockerfile
+    <<: *hardening
+    environment:
+      SITE_HOST: ${SITE_HOST:-localhost}
+      TLS_CONFIG: ${TLS_CONFIG:-internal}
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - caddy_data:/data
+    tmpfs: [/config, /tmp]
+    networks: [frontdoor, backplane]
+    depends_on:
+      backend: { condition: service_healthy }
+
+networks:
+  backplane:
+    internal: true        # database and app talk here; no route out
+  egress: {}              # backend and worker only: Stedi and the Open Dental API Service
+  frontdoor: {}           # proxy only
+
+volumes:
+  pgdata:
+  appdata:                # breakdown PDFs and uploaded documents (outside the web root)
+  caddy_data:

@@ -1,0 +1,40 @@
+Aetna Dental Provider Portal    Benefits Summary (SYNTHETIC FIXTURE)
+Member Name: Whitlock, Algernon    Date of Birth: 02/14/1962
+Subscriber ID: SYN702329    Group #: 778812
+
+Benefit Percentages - Covered At
+Diagnostic	100%
+Preventive	100%
+Basic Restorative	80%
+Endodontics	80%
+Periodontics	80%
+Oral Surgery	80%
+Major (Crowns)	60%
+Prosthodontics	60%
+
+Waiting Period
+Basic Restorative	None
+Endodontics	None
+Periodontics	None
+Oral Surgery	None
+Major (Crowns)	None
+Prosthodontics	None
+
+Frequency Limitations
+Exams (D0120)	2 per calendar year
+Prophylaxis (D1110)	1 per 6 months
+Bitewings (D0274)	1 per calendar year
+Full mouth x-rays (D0210)	1 per 60 months
+Fluoride (D1206)	2 per calendar year through age 18
+Sealants (D1351)	1 per 36 months through age 15
+Perio maintenance (D4910)	4 per calendar year
+Scaling and root planing (D4341)	1 per 24 months
+Crowns (D2740)	1 per 60 months
+Dentures (D5110)	1 per 60 months
+Bridges (D6240)	1 per 60 months
+
+Additional Provisions
+Missing Tooth Clause	Does not apply
+Alternate Benefit - posterior composite paid as amalgam	No
+Alternate Benefit - porcelain crown on molar paid as metal	Yes
+Predetermination Required	Major (Crowns), Prosthodontics

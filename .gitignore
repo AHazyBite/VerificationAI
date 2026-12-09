@@ -1,0 +1,32 @@
+# secrets and real data never go in git
+.env
+.env.*
+!.env.example
+deploy/secrets/*
+!deploy/secrets/README.md
+*.key
+*.age
+*.gpg
+backups/
+data/
+uploads/
+imports/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# node
+node_modules/
+frontend/dist/
+e2e/test-results/
+e2e/playwright-report/
+
+# local
+.DS_Store
+.pgdata/
+*.log
+security-reports/

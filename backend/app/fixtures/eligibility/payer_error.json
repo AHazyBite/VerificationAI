@@ -1,0 +1,11 @@
+{
+  "id": "ec_fixture_payer_error",
+  "payerId": "54084",
+  "payer": {"type": "PAYER", "name": {"organization": "Delta Dental of Virginia"}},
+  "plans": [],
+  "errors": [
+    {"code": "42", "description": "Unable to Respond at Current Time", "followupAction": "Resubmission Allowed", "location": "PAYER",
+     "possibleResolutions": "The payer is having issues. Retry later."}
+  ],
+  "warnings": []
+}
